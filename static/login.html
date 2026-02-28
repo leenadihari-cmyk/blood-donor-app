@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donor Login - BloodConnect</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="login-page">
+        <div class="login-card">
+            <div class="login-icon">
+                <i class="fas fa-heartbeat"></i>
+            </div>
+            <h1>BloodConnect</h1>
+            <h2>Donor Login</h2>
+            
+            <form id="donorLoginForm">
+                <div class="input-wrapper">
+                    <i class="fas fa-phone"></i>
+                    <input type="tel" id="loginPhone" placeholder="Phone Number" required>
+                </div>
+                <div class="input-wrapper">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="loginPassword" placeholder="Password" required>
+                </div>
+                <button type="submit" class="btn-primary">Login</button>
+            </form>
+            
+            <div id="loginMessage" class="message"></div>
+            
+            <div class="login-links">
+                <p>Don't have an account? <a href="index.html">Register here</a></p>
+                <a href="hospital.html" class="hospital-link">Login as Hospital</a>
+                <a href="index.html">← Back to Home</a>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.getElementById('donorLoginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const data = {
+                phone: document.getElementById('loginPhone').value,
+                password: document.getElementById('loginPassword').value
+            };
+
+            const response = await fetch('/api/donor/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+            
+            if (result.success) {
+                document.getElementById('loginMessage').innerHTML = '<p style="color:green">Login successful! Redirecting...</p>';
+                setTimeout(() => {
+                    window.location.href = 'donor-dashboard.html';
+                }, 1000);
+            } else {
+                document.getElementById('loginMessage').innerHTML = '<p style="color:red">' + result.message + '</p>';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donor Dashboard - BloodConnect</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fas fa-heartbeat"></i> BloodConnect
+        </div>
+        <div class="nav-links">
+            <span id="donorName" style="margin-right: 15px; color: #667eea; font-weight: bold;"></span>
+            <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <!-- Profile Section -->
+        <div class="profile-card">
+            <div class="profile-avatar">
+                <i class="fas fa-user-circle"></i>
+            </div>
+            <div class="profile-info">
+                <h2 id="profileName">Donor Name</h2>
+                <p><i class="fas fa-tint"></i> <span id="profileBlood">Blood Group</span></p>
+                <p><i class="fas fa-map-marker-alt"></i> <span id="profileLocation">Location</span></p>
+                <div class="trust-badge">
+                    <i class="fas fa-star"></i> Trust Score: <span id="profileTrust">0</span>%
+                </div>
+            </div>
+            <div class="availability-toggle">
+                <label class="switch">
+                    <input type="checkbox" id="availabilityToggle" onchange="toggleAvailability()">
+                    <span class="slider round"></span>
+                </label>
+                <span id="availabilityText">Available for Donation</span>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <i class="fas fa-hand-holding-heart"></i>
+                <h3 id="totalDonations">0</h3>
+                <p>Total Donations</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-users"></i>
+                <h3 id="requestsResponded">0</h3>
+                <p>Requests Responded</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-clock"></i>
+                <h3 id="daysSinceDonation">0</h3>
+                <p>Days Since Last Donation</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-trophy"></i>
+                <h3 id="badges">0</h3>
+                <p>Badges Earned</p>
+            </div>
+        </div>
+
+        <!-- Emergency Requests -->
+        <div class="section-card">
+            <h2><i class="fas fa-exclamation-circle"></i> Emergency Blood Requests Near You</h2>
+            <div id="emergencyRequests"></div>
+        </div>
+
+        <!-- My Donation History -->
+        <div class="section-card">
+            <h2><i class="fas fa-history"></i> My Donation History</h2>
+            <div id="donationHistory"></div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        // Load donor dashboard data
+        async function loadDonorDashboard() {
+            const response = await fetch('/api/current-user');
+            const result = await response.json();
+            
+            if (result.type !== 'donor') {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            const donor = result.user;
+            document.getElementById('donorName').innerText = `Hello, ${donor.name}!`;
+            document.getElementById('profileName').innerText = donor.name;
+            document.getElementById('profileBlood').innerText = donor.blood_group;
+            document.getElementById('profileLocation').innerText = donor.location;
+            document.getElementById('profileTrust').innerText = donor.trust_score;
+            document.getElementById('totalDonations').innerText = donor.total_donations;
+            document.getElementById('availabilityToggle').checked = donor.available;
+            document.getElementById('availabilityText').innerText = donor.available ? 'Available' : 'Not Available';
+            
+            // Calculate badges
+            let badges = 0;
+            if (donor.total_donations >= 1) badges++;
+            if (donor.total_donations >= 5) badges++;
+            if (donor.total_donations >= 10) badges++;
+            if (donor.trust_score >= 80) badges++;
+            document.getElementById('badges').innerText = badges;
+            
+            // Load emergency requests
+            loadEmergencyRequests();
+        }
+
+        async function loadEmergencyRequests() {
+            const response = await fetch('/api/requests');
+            const result = await response.json();
+            
+            const container = document.getElementById('emergencyRequests');
+            container.innerHTML = '';
+            
+            const requests = result.requests.filter(r => r.status === 'Pending');
+            
+            if (requests.length === 0) {
+                container.innerHTML = '<p class="no-data">No emergency requests at the moment.</p>';
+                return;
+            }
+            
+            requests.forEach(req => {
+                const card = document.createElement('div');
+                card.className = 'request-card emergency';
+                card.innerHTML = `
+                    <div>
+                        <h4><i class="fas fa-user-injured"></i> ${req.patient_name}</h4>
+                        <p><span class="badge urgent">${req.urgency}</span> 
+                           <strong><i class="fas fa-tint"></i> ${req.blood_group}</strong> | ${req.units} Unit(s)</p>
+                        <p><i class="fas fa-hospital"></i> ${req.hospital}</p>
+                    </div>
+                    <button class="btn-emergency" onclick="acceptRequest(${req.id})">
+                        <i class="fas fa-check"></i> I Can Donate
+                    </button>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        async function acceptRequest(requestId) {
+            const response = await fetch('/api/current-user');
+            const result = await response.json();
+            
+            const res = await fetch('/api/accept', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ request_id: requestId, donor_id: result.user.id })
+            });
+            
+            const resResult = await res.json();
+            if (resResult.success) {
+                alert('✅ You accepted the request! The hospital will contact you.');
+                loadEmergencyRequests();
+            }
+        }
+
+        async function toggleAvailability() {
+            const available = document.getElementById('availabilityToggle').checked;
+            await fetch('/api/donor/update-availability', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ available: available })
+            });
+            document.getElementById('availabilityText').innerText = available ? 'Available' : 'Not Available';
+        }
+
+        async function logout() {
+            await fetch('/api/logout', { method: 'POST' });
+            window.location.href = 'login.html';
+        }
+
+        loadDonorDashboard();
+    </script>
+</body>
+</html>

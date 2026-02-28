@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Portal - BloodConnect</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="login-page">
+        <div class="login-card hospital-card">
+            <div class="login-icon">
+                <i class="fas fa-hospital"></i>
+            </div>
+            <h1>Hospital Portal</h1>
+            
+            <div class="tab-container">
+                <button class="tab-btn active" onclick="switchTab('login')">Login</button>
+                <button class="tab-btn" onclick="switchTab('register')">Register</button>
+            </div>
+            
+            <!-- Login Form -->
+            <form id="hospitalLoginForm">
+                <div class="input-wrapper">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="hospEmail" placeholder="Hospital Email" required>
+                </div>
+                <div class="input-wrapper">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="hospPassword" placeholder="Password" required>
+                </div>
+                <button type="submit" class="btn-primary">Login</button>
+            </form>
+            
+            <!-- Register Form -->
+            <form id="hospitalRegisterForm" style="display:none;">
+                <div class="input-wrapper">
+                    <i class="fas fa-hospital"></i>
+                    <input type="text" id="hospName" placeholder="Hospital Name" required>
+                </div>
+                <div class="input-wrapper">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="hospRegEmail" placeholder="Hospital Email" required>
+                </div>
+                <div class="input-wrapper">
+                    <i class="fas fa-phone"></i>
+                    <input type="tel" id="hospPhone" placeholder="Phone Number" required>
+                </div>
+                <div class="input-wrapper">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <input type="text" id="hospAddress" placeholder="Address" required>
+                </div>
+                <div class="input-wrapper">
+                    <i class="fas fa-file-medical"></i>
+                    <input type="text" id="hospLicense" placeholder="License Number" required>
+                </div>
+                <div class="input-wrapper">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="hospRegPassword" placeholder="Password" required>
+                </div>
+                <button type="submit" class="btn-primary">Register</button>
+            </form>
+            
+            <div id="hospitalMessage" class="message"></div>
+            
+            <div class="login-links">
+                <a href="login.html">Login as Donor</a>
+                <a href="index.html">← Back to Home</a>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function switchTab(tab) {
+            const btns = document.querySelectorAll('.tab-btn');
+            btns.forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (tab === 'login') {
+                document.getElementById('hospitalLoginForm').style.display = 'block';
+                document.getElementById('hospitalRegisterForm').style.display = 'none';
+            } else {
+                document.getElementById('hospitalLoginForm').style.display = 'none';
+                document.getElementById('hospitalRegisterForm').style.display = 'block';
+            }
+        }
+        
+        // Hospital Login
+        document.getElementById('hospitalLoginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const data = {
+                email: document.getElementById('hospEmail').value,
+                password: document.getElementById('hospPassword').value
+            };
+
+            const response = await fetch('/api/hospital/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+            
+            if (result.success) {
+                document.getElementById('hospitalMessage').innerHTML = '<p style="color:green">Login successful! Redirecting...</p>';
+                setTimeout(() => {
+                    window.location.href = 'hospital-dashboard.html';
+                }, 1000);
+            } else {
+                document.getElementById('hospitalMessage').innerHTML = '<p style="color:red">' + result.message + '</p>';
+            }
+        });
+        
+        // Hospital Register
+        document.getElementById('hospitalRegisterForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const data = {
+                name: document.getElementById('hospName').value,
+                email: document.getElementById('hospRegEmail').value,
+                phone: document.getElementById('hospPhone').value,
+                address: document.getElementById('hospAddress').value,
+                license_number: document.getElementById('hospLicense').value,
+                password: document.getElementById('hospRegPassword').value
+            };
+
+            const response = await fetch('/api/hospital/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+            
+            if (result.success) {
+                alert('Registration successful! Please login.');
+                switchTab('login');
+            } else {
+                document.getElementById('hospitalMessage').innerHTML = '<p style="color:red">' + result.message + '</p>';
+            }
+        });
+    </script>
+</body>
+</html>

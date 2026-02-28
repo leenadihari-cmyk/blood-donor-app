@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BloodConnect - Save Lives</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fas fa-heartbeat"></i> BloodConnect
+        </div>
+        <div class="nav-links">
+            <a href="index.html"><i class="fas fa-home"></i> Home</a>
+            <a href="login.html"><i class="fas fa-user"></i> Donor Login</a>
+            <a href="hospital.html"><i class="fas fa-hospital"></i> Hospital</a>
+        </div>
+    </nav>
+
+    <section id="home" class="container active">
+        <div class="hero">
+            <h1>Save Lives with <span>Real-Time</span> Blood Matching</h1>
+            <p>AI-powered matching • Instant Notifications • Trust Verified</p>
+            <button class="btn-primary" onclick="show('request')">Emergency Request</button>
+            <button class="btn-secondary" onclick="show('register')">Become Donor</button>
+        </div>
+        <div class="stats">
+            <div class="stat-box">
+                <h3 id="totalDonors">0</h3><p>Active Donors</p>
+            </div>
+            <div class="stat-box">
+                <h3 id="totalRequests">0</h3><p>Requests</p>
+            </div>
+            <div class="stat-box">
+                <h3>24/7</h3><p>Support</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="register" class="container">
+        <div class="form-box">
+            <h2><i class="fas fa-user-plus"></i> Register as Donor</h2>
+            <form id="registerForm">
+                <input type="text" id="regName" placeholder="Full Name" required>
+                <input type="tel" id="regPhone" placeholder="Phone Number" required>
+                <input type="password" id="regPassword" placeholder="Password" required>
+                <select id="regBloodGroup" required>
+                    <option value="">Select Blood Group</option>
+                    <option value="A+">A+</option><option value="A-">A-</option>
+                    <option value="B+">B+</option><option value="B-">B-</option>
+                    <option value="O+">O+</option><option value="O-">O-</option>
+                    <option value="AB+">AB+</option><option value="AB-">AB-</option>
+                </select>
+                <input type="text" id="regLocation" placeholder="City" required>
+                <button type="submit" class="btn-primary">Register</button>
+            </form>
+            <p style="text-align:center; margin-top:15px;">
+                Already have account? <a href="login.html">Login here</a>
+            </p>
+        </div>
+    </section>
+
+    <section id="search" class="container">
+        <div class="form-box">
+            <h2><i class="fas fa-search"></i> Find Donors</h2>
+            <form id="searchForm">
+                <select id="searchBloodGroup" required>
+                    <option value="">Blood Group</option>
+                    <option value="A+">A+</option><option value="O+">O+</option>
+                    <option value="B+">B+</option><option value="AB+">AB+</option>
+                    <option value="O-">O-</option>
+                </select>
+                <input type="text" id="searchLocation" placeholder="City" required>
+                <button type="submit" class="btn-primary">Search</button>
+            </form>
+            <div id="searchResults"></div>
+        </div>
+    </section>
+
+    <section id="request" class="container">
+        <div class="form-box">
+            <h2><i class="fas fa-tint"></i> Request Blood</h2>
+            <form id="requestForm">
+                <input type="text" id="reqPatientName" placeholder="Patient Name" required>
+                <select id="reqBloodGroup" required>
+                    <option value="">Required Blood</option>
+                    <option value="A+">A+</option><option value="O+">O+</option>
+                    <option value="B+">B+</option><option value="AB+">AB+</option>
+                    <option value="O-">O-</option>
+                </select>
+                <input type="number" id="reqUnits" placeholder="Units" min="1" required>
+                <input type="text" id="reqHospital" placeholder="Hospital" required>
+                <select id="reqUrgency">
+                    <option value="Critical">Critical (2hrs)</option>
+                    <option value="Urgent">Urgent (12hrs)</option>
+                    <option value="Standard">Standard (24hrs)</option>
+                </select>
+                <input type="tel" id="reqPhone" placeholder="Your Phone" required>
+                <button type="submit" class="btn-emergency">Send Alert</button>
+            </form>
+        </div>
+    </section>
+
+    <section id="requests" class="container">
+        <div class="form-box">
+            <h2>Active Requests</h2>
+            <div id="requestsList"></div>
+        </div>
+    </section>
+
+    <script src="app.js"></script>
+</body>
+</html>

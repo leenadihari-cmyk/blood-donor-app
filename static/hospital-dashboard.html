@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Dashboard - BloodConnect</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fas fa-hospital"></i> BloodConnect Hospital
+        </div>
+        <div class="nav-links">
+            <span id="hospitalName" style="margin-right: 15px; color: #667eea; font-weight: bold;"></span>
+            <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <!-- Hospital Info -->
+        <div class="profile-card hospital-profile">
+            <div class="profile-avatar">
+                <i class="fas fa-hospital"></i>
+            </div>
+            <div class="profile-info">
+                <h2 id="hospName">Hospital Name</h2>
+                <p><i class="fas fa-map-marker-alt"></i> <span id="hospAddress">Address</span></p>
+                <p><i class="fas fa-phone"></i> <span id="hospPhone">Phone</span></p>
+                <span class="badge verified"><i class="fas fa-check-circle"></i> Verified</span>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <button class="action-btn" onclick="showSection('createRequest')">
+                <i class="fas fa-plus-circle"></i>
+                <span>New Request</span>
+            </button>
+            <button class="action-btn" onclick="showSection('viewRequests')">
+                <i class="fas fa-list"></i>
+                <span>My Requests</span>
+            </button>
+            <button class="action-btn" onclick="showSection('searchDonors')">
+                <i class="fas fa-search"></i>
+                <span>Search Donors</span>
+            </button>
+        </div>
+
+        <!-- Create Request Section -->
+        <div id="createRequest" class="section-card">
+            <h2><i class="fas fa-tint"></i> Create Blood Request</h2>
+            <form id="hospitalRequestForm">
+                <div class="form-row">
+                    <input type="text" id="hreqPatientName" placeholder="Patient Name" required>
+                    <select id="hreqBloodGroup" required>
+                        <option value="">Blood Group</option>
+                        <option value="A+">A+</option><option value="A-">A-</option>
+                        <option value="B+">B+</option><option value="B-">B-</option>
+                        <option value="O+">O+</option><option value="O-">O-</option>
+                        <option value="AB+">AB+</option><option value="AB-">AB-</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <input type="number" id="hreqUnits" placeholder="Units Needed" min="1" required>
+                    <select id="hreqUrgency">
+                        <option value="Critical">Critical (2 hrs)</option>
+                        <option value="Urgent">Urgent (12 hrs)</option>
+                        <option value="Standard">Standard (24 hrs)</option>
+                    </select>
+                </div>
+                <input type="tel" id="hreqPhone" placeholder="Contact Phone" required>
+                <button type="submit" class="btn-emergency">Send Emergency Alert</button>
+            </form>
+        </div>
+
+        <!-- View Requests Section -->
+        <div id="viewRequests" class="section-card">
+            <h2><i class="fas fa-list"></i> My Blood Requests</h2>
+            <div id="hospitalRequestsList"></div>
+        </div>
+
+        <!-- Search Donors Section -->
+        <div id="searchDonors" class="section-card">
+            <h2><i class="fas fa-users"></i> Search Available Donors</h2>
+            <form id="hospitalSearchForm">
+                <div class="form-row">
+                    <select id="hSearchBloodGroup">
+                        <option value="">All Blood Groups</option>
+                        <option value="A+">A+</option><option value="O+">O+</option>
+                        <option value="B+">B+</option><option value="O-">O-</option>
+                    </select>
+                    <input type="text" id="hSearchLocation" placeholder="City">
+                </div>
+                <button type="submit" class="btn-primary">Search</button>
+            </form>
+            <div id="hospitalDonorResults"></div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <i class="fas fa-file-medical-alt"></i>
+                <h3 id="totalRequestsCount">0</h3>
+                <p>Total Requests</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-check-circle"></i>
+                <h3 id="fulfilledCount">0</h3>
+                <p>Fulfilled</p>
+            </div
